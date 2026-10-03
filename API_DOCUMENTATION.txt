@@ -132,7 +132,9 @@ Settings object shape:
   },
   "social": {
     "instagram_url": "https://instagram.com/dur.jewelry",
-    "facebook_url": "https://facebook.com/dur.jewelry"
+    "facebook_url": "https://facebook.com/dur.jewelry",
+    "tiktok_url": "https://tiktok.com/@dur.jewelry" | null,
+    "snapchat_url": "https://snapchat.com/add/dur.jewelry" | null
   },
   "home_hero": {
     "video_url": "<full cloudinary url>" | null,
@@ -146,6 +148,9 @@ Settings object shape:
     "secondary_button_url": "/#about"
   }
 }
+
+Any social link may be null - hide the icons whose value is null rather than
+linking them.
 
 Note: "social" has NO WhatsApp entry on purpose. Build that link from
 brand.whatsapp_number as `https://wa.me/{whatsapp_number}` - a second field
@@ -187,8 +192,11 @@ POST /api/products
         description_ar    optional  string
         description_en    optional  string
         gold_weight       optional  numeric, >= 0
-        karat             optional  one of: 18, 21, 22, 24
-        gemstone_type     optional  string, max 255
+        karat             optional  one of: 18, 21, 22, 24. Omit it, or send
+                                    "" or null - all three mean "no karat".
+                                    Not every piece has one.
+        gemstone_type     optional  string, max 255. Same as karat - omit,
+                                    "" or null all mean "no gemstone".
         gemstone_carat    optional  numeric, >= 0
         price             required  numeric, >= 0
         has_discount      optional  boolean, defaults false. Switches the

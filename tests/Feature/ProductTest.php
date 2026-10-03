@@ -130,6 +130,69 @@ class ProductTest extends TestCase
         $this->assertDatabaseHas('products', ['slug' => 'gold-ring', 'name_ar' => 'خاتم ذهب']);
     }
 
+    public function test_a_product_can_be_created_without_karat_or_gemstone(): void
+    {
+        // مش كل منتج فيه حجر أو عيار (سلاسل فضة، أطقم، إلخ).
+        $manager = User::factory()->manager()->create();
+        $category = Category::factory()->create();
+
+        $this->actingAs($manager, 'clerk')
+            ->postJson('/api/products', [
+                'category_id' => $category->id,
+                'slug' => 'silver-chain',
+                'name_ar' => 'سلسال فضة',
+                'name_en' => 'Silver Chain',
+                'price' => 120,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('karat', null)
+            ->assertJsonPath('gemstone_type', null)
+            ->assertJsonPath('gemstone_carat', null);
+    }
+
+    public function test_empty_karat_and_gemstone_values_are_treated_as_absent(): void
+    {
+        // نموذج فرونت فاضي بيبعت "" مش بيحذف الحقل، وبـ multipart كل القيم نصوص.
+        Storage::fake('cloudinary');
+        $manager = User::factory()->manager()->create();
+        $category = Category::factory()->create();
+
+        $this->actingAs($manager, 'clerk')
+            ->post('/api/products', [
+                'category_id' => $category->id,
+                'slug' => 'silver-chain',
+                'name_ar' => 'سلسال فضة',
+                'name_en' => 'Silver Chain',
+                'price' => 120,
+                'karat' => '',
+                'gemstone_type' => '',
+                'gemstone_carat' => '',
+                'images' => [UploadedFile::fake()->image('a.jpg')],
+            ])
+            ->assertCreated()
+            ->assertJsonPath('karat', null)
+            ->assertJsonPath('gemstone_type', null);
+    }
+
+    public function test_karat_is_still_restricted_to_the_allowed_values(): void
+    {
+        // اختياري مش معناها أي قيمة بتمرق.
+        $manager = User::factory()->manager()->create();
+        $category = Category::factory()->create();
+
+        $this->actingAs($manager, 'clerk')
+            ->postJson('/api/products', [
+                'category_id' => $category->id,
+                'slug' => 'bad-karat',
+                'name_ar' => 'خاتم',
+                'name_en' => 'Ring',
+                'price' => 500,
+                'karat' => '19',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['karat']);
+    }
+
     public function test_creating_product_requires_valid_data(): void
     {
         $manager = User::factory()->manager()->create();

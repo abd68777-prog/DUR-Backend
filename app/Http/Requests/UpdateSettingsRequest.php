@@ -34,6 +34,8 @@ use OpenApi\Attributes as OA;
             properties: [
                 new OA\Property(property: 'instagram_url', type: 'string', format: 'uri', nullable: true),
                 new OA\Property(property: 'facebook_url', type: 'string', format: 'uri', nullable: true),
+                new OA\Property(property: 'tiktok_url', type: 'string', format: 'uri', nullable: true, example: 'https://tiktok.com/@dur.jewelry'),
+                new OA\Property(property: 'snapchat_url', type: 'string', format: 'uri', nullable: true, example: 'https://snapchat.com/add/dur.jewelry'),
             ],
             type: 'object'
         ),
@@ -88,6 +90,8 @@ class UpdateSettingsRequest extends FormRequest
             'social' => ['sometimes', 'array'],
             'social.instagram_url' => ['nullable', 'url'],
             'social.facebook_url' => ['nullable', 'url'],
+            'social.tiktok_url' => ['nullable', 'url'],
+            'social.snapchat_url' => ['nullable', 'url'],
 
             'home_hero' => ['sometimes', 'array'],
             'home_hero.video_url' => ['nullable', 'url'],

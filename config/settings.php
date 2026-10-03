@@ -36,6 +36,10 @@ return [
         'social' => [
             'instagram_url' => 'https://instagram.com/dur.jewelry',
             'facebook_url' => 'https://facebook.com/dur.jewelry',
+            // null لأنه ما منعرف حسابات المتجر عليهن - الإدارة بتعبّيهن
+            // من PUT /api/settings، والفرونت بيخفي اللي قيمته null.
+            'tiktok_url' => null,
+            'snapchat_url' => null,
         ],
 
         'home_hero' => [

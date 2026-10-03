@@ -72,6 +72,65 @@ class SettingsTest extends TestCase
             ->assertJsonPath('home_hero.title_line1_ar', 'أجواء فاخرة');
     }
 
+    public function test_tiktok_and_snapchat_can_be_set(): void
+    {
+        $this->actingAs(User::factory()->admin()->create(), 'clerk')
+            ->putJson('/api/settings', [
+                'social' => [
+                    'tiktok_url' => 'https://tiktok.com/@dur.jewelry',
+                    'snapchat_url' => 'https://snapchat.com/add/dur.jewelry',
+                ],
+            ])
+            ->assertOk();
+
+        $this->getJson('/api/settings')
+            ->assertJsonPath('social.tiktok_url', 'https://tiktok.com/@dur.jewelry')
+            ->assertJsonPath('social.snapchat_url', 'https://snapchat.com/add/dur.jewelry')
+            // الروابط القديمة ما تتأثر
+            ->assertJsonPath('social.instagram_url', 'https://instagram.com/dur.jewelry');
+    }
+
+    public function test_the_new_social_links_appear_on_a_row_saved_before_they_existed(): void
+    {
+        // الصف المخزّن بالإنتاج انعمل قبل ما ينضافوا. عمود JSON يعني ما في
+        // migration، والـ resource بيكمّل الناقص من الافتراضيات.
+        $setting = Setting::current();
+        $setting->social = [
+            'instagram_url' => 'https://instagram.com/old',
+            'facebook_url' => 'https://facebook.com/old',
+        ];
+        $setting->save();
+
+        $social = $this->getJson('/api/settings')->assertOk()->json('social');
+
+        $this->assertArrayHasKey('tiktok_url', $social);
+        $this->assertArrayHasKey('snapchat_url', $social);
+        $this->assertNull($social['tiktok_url']);
+        $this->assertSame('https://instagram.com/old', $social['instagram_url']);
+    }
+
+    public function test_the_new_social_links_must_be_full_urls(): void
+    {
+        $this->actingAs(User::factory()->admin()->create(), 'clerk')
+            ->putJson('/api/settings', ['social' => ['tiktok_url' => '@dur.jewelry']])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['social.tiktok_url']);
+    }
+
+    public function test_a_social_link_can_be_cleared_back_to_null(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin, 'clerk')
+            ->putJson('/api/settings', ['social' => ['tiktok_url' => 'https://tiktok.com/@x']])
+            ->assertOk();
+
+        $this->actingAs($admin, 'clerk')
+            ->putJson('/api/settings', ['social' => ['tiktok_url' => null]])
+            ->assertOk()
+            ->assertJsonPath('social.tiktok_url', null);
+    }
+
     public function test_social_carries_no_whatsapp_field(): void
     {
         // رابط الواتساب بينبنى من brand.whatsapp_number - حقل مكرر بينتج تضارب.

@@ -31,10 +31,12 @@ use OpenApi\Attributes as OA;
         ),
         new OA\Property(
             property: 'social',
-            description: 'WhatsApp is deliberately absent - build its link from brand.whatsapp_number.',
+            description: 'Any link may be null - hide the icons whose value is null rather than linking them. WhatsApp is deliberately absent: build its link from brand.whatsapp_number.',
             properties: [
                 new OA\Property(property: 'instagram_url', type: 'string', format: 'uri', nullable: true),
                 new OA\Property(property: 'facebook_url', type: 'string', format: 'uri', nullable: true),
+                new OA\Property(property: 'tiktok_url', type: 'string', format: 'uri', nullable: true, example: 'https://tiktok.com/@dur.jewelry'),
+                new OA\Property(property: 'snapchat_url', type: 'string', format: 'uri', nullable: true, example: 'https://snapchat.com/add/dur.jewelry'),
             ],
             type: 'object'
         ),
