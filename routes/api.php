@@ -7,7 +7,13 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\PromotionController;
 use App\Http\Controllers\Api\SettingController;
+use App\Http\Controllers\Api\V1\HealthController;
 use Illuminate\Support\Facades\Route;
+
+// للداشبورد تبع المراقبة: بيستعلم كل دقيقة، بدون توكن.
+Route::prefix('v1')->group(function () {
+    Route::get('/health', HealthController::class)->name('health');
+});
 
 // أي مستخدم مسجل دخول (أي دور)
 Route::middleware('auth:clerk')->group(function () {
