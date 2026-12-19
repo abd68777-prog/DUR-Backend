@@ -1,0 +1,1869 @@
+openapi: 3.0.0
+info:
+  title: 'DUR API'
+  description: 'API for a jewelry store — manages products and categories, authenticated via Clerk.'
+  version: 1.0.0
+servers:
+  -
+    url: /api
+    description: 'API base path'
+paths:
+  /user:
+    get:
+      tags:
+        - Auth
+      summary: 'Current user'
+      description: 'Returns the currently authenticated user (resolved from the token).'
+      operationId: 70b03e2a769112c3f7fec363191faeca
+      responses:
+        200:
+          description: 'User data'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        401:
+          description: 'Not authenticated'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+  /categories:
+    get:
+      tags:
+        - Categories
+      summary: 'List categories'
+      description: 'All categories (no pagination). Available to any authenticated user.'
+      operationId: b1b247b2b491b0491c3c728dc33f23f0
+      responses:
+        200:
+          description: 'List of categories'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        401:
+          description: 'Not authenticated'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+    post:
+      tags:
+        - Categories
+      summary: 'Create a category'
+      description: 'admin or manager only. Supports uploading a single image.'
+      operationId: c86cd7a85ad06a4fe905bfab62146952
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+      responses:
+        201:
+          description: 'Category created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        403:
+          description: 'Insufficient permissions'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        422:
+          description: 'Invalid data (e.g. duplicate slug)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+      security:
+        -
+          bearerAuth: []
+  '/categories/{category}':
+    get:
+      tags:
+        - Categories
+      summary: 'Category details'
+      operationId: f9287689f645443ba435d93df47f30ab
+      parameters:
+        -
+          name: category
+          in: path
+          description: 'Slug (preferred) or numeric id'
+          required: true
+          schema:
+            type: string
+          example: rings
+      responses:
+        200:
+          description: 'Category data'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        404:
+          description: 'Category not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+    put:
+      tags:
+        - Categories
+      summary: 'Update a category'
+      description: 'admin or manager only. Uploading a new image replaces the old one.'
+      operationId: f1942ffe6e65375d41c9313e0567b4a6
+      parameters:
+        -
+          name: category
+          in: path
+          description: 'Slug (preferred) or numeric id'
+          required: true
+          schema:
+            type: string
+          example: rings
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryUpdateInput'
+      responses:
+        200:
+          description: 'Category updated'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        403:
+          description: 'Insufficient permissions'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        404:
+          description: 'Category not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        422:
+          description: 'Invalid data'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+      security:
+        -
+          bearerAuth: []
+    delete:
+      tags:
+        - Categories
+      summary: 'Delete a category'
+      description: "admin only. Deletes the category's products with it (cascade)."
+      operationId: f69c42592438da16400142d1ed3d30e0
+      parameters:
+        -
+          name: category
+          in: path
+          description: 'Slug (preferred) or numeric id'
+          required: true
+          schema:
+            type: string
+          example: rings
+      responses:
+        200:
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        403:
+          description: 'Insufficient permissions'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        404:
+          description: 'Category not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+  /webhooks/clerk:
+    post:
+      tags:
+        - Webhooks
+      summary: 'Clerk webhook (not called by the frontend)'
+      description: 'Internal endpoint called only by Clerk, protected by a Svix signature (svix-id/svix-timestamp/svix-signature headers). Handles user.created, user.updated and user.deleted to keep the local users table in sync with Clerk. All three events must be enabled in the Clerk Dashboard.'
+      operationId: f60339f6fdd11e13cba2c05c7587cc18
+      responses:
+        200:
+          description: Processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        400:
+          description: 'Invalid signature'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /dashboard:
+    get:
+      tags:
+        - Dashboard
+      summary: 'Dashboard welcome message'
+      operationId: faae45987996934eda46ad27a6f61dea
+      responses:
+        200:
+          description: 'admin or manager only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        403:
+          description: 'Insufficient permissions'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+  /dashboard/stats:
+    get:
+      tags:
+        - Dashboard
+      summary: 'Dashboard statistics'
+      description: 'admin only. Product counts, breakdown by category, low-stock products (below 5), and the latest 10 products.'
+      operationId: 06b55ec316b401263ae54a499fc977ad
+      responses:
+        200:
+          description: Statistics
+          content:
+            application/json:
+              schema:
+                properties:
+                  products_count:
+                    properties:
+                      total:
+                        type: integer
+                        example: 42
+                      active:
+                        type: integer
+                        example: 35
+                      inactive:
+                        type: integer
+                        example: 7
+                    type: object
+                  products_by_category:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+                  low_stock_products:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  latest_products:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                type: object
+        403:
+          description: 'Insufficient permissions'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+  /products:
+    get:
+      tags:
+        - Products
+      summary: 'List products'
+      description: 'Paginated list with optional filters. Available to any authenticated user.'
+      operationId: 080f057905dc32d2f11065d606dc4cd6
+      parameters:
+        -
+          name: category_id
+          in: query
+          description: 'Category slug (preferred) or numeric id'
+          schema:
+            type: string
+          example: rings
+        -
+          name: is_active
+          in: query
+          schema:
+            type: boolean
+        -
+          name: search
+          in: query
+          description: 'Search by name'
+          schema:
+            type: string
+        -
+          name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 15
+      responses:
+        200:
+          description: 'Paginated list of products'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  links:
+                    $ref: '#/components/schemas/PaginationLinks'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+                type: object
+        401:
+          description: 'Not authenticated'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+    post:
+      tags:
+        - Products
+      summary: 'Create a product'
+      description: 'admin or manager only. Supports uploading multiple images.'
+      operationId: eddf8c7847239ddc1040daadd814e21b
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        201:
+          description: 'Product created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        403:
+          description: 'Insufficient permissions'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        422:
+          description: 'Invalid data'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+      security:
+        -
+          bearerAuth: []
+  '/products/{product}':
+    get:
+      tags:
+        - Products
+      summary: 'Product details'
+      operationId: c5ec5b4fb4c3790c73e9849244665f45
+      parameters:
+        -
+          name: product
+          in: path
+          description: 'Slug (preferred) or numeric id'
+          required: true
+          schema:
+            type: string
+          example: gold-ring-21k
+      responses:
+        200:
+          description: 'Product data'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        404:
+          description: 'Product not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+    put:
+      tags:
+        - Products
+      summary: 'Update a product'
+      description: 'admin or manager only. Uploaded images are added to the existing ones, not replaced.'
+      operationId: f7375aee24e5fccaf1567852e3492363
+      parameters:
+        -
+          name: product
+          in: path
+          description: 'Slug (preferred) or numeric id'
+          required: true
+          schema:
+            type: string
+          example: gold-ring-21k
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductUpdateInput'
+      responses:
+        200:
+          description: 'Product updated'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        403:
+          description: 'Insufficient permissions'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        404:
+          description: 'Product not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        422:
+          description: 'Invalid data'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+      security:
+        -
+          bearerAuth: []
+    delete:
+      tags:
+        - Products
+      summary: 'Delete a product'
+      description: "admin only. Deletes the product's images from Cloudinary before deleting the record."
+      operationId: fb827fecd27dd65fa2b514023be16841
+      parameters:
+        -
+          name: product
+          in: path
+          description: 'Slug (preferred) or numeric id'
+          required: true
+          schema:
+            type: string
+          example: gold-ring-21k
+      responses:
+        200:
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        403:
+          description: 'Insufficient permissions'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        404:
+          description: 'Product not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+  '/products/{product}/toggle-active':
+    patch:
+      tags:
+        - Products
+      summary: 'Activate / deactivate a product'
+      description: 'admin or manager only. Flips the current is_active value.'
+      operationId: a8aaac29cf720b892fcef7ade8621d78
+      parameters:
+        -
+          name: product
+          in: path
+          description: 'Slug (preferred) or numeric id'
+          required: true
+          schema:
+            type: string
+          example: gold-ring-21k
+      responses:
+        200:
+          description: "The product's new state"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        403:
+          description: 'Insufficient permissions'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        404:
+          description: 'Product not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+  '/products/{product}/images/{image}':
+    delete:
+      tags:
+        - Products
+      summary: 'Delete a product image'
+      description: 'admin or manager only. If the deleted image was primary (is_primary), the next remaining image inherits that flag.'
+      operationId: 3d9490632051b24e7dd423d383a93f2c
+      parameters:
+        -
+          name: product
+          in: path
+          description: 'Slug (preferred) or numeric id'
+          required: true
+          schema:
+            type: string
+          example: gold-ring-21k
+        -
+          name: image
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: 'Image deleted'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        403:
+          description: 'Insufficient permissions'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        404:
+          description: 'Image not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+  /promotions:
+    get:
+      tags:
+        - Promotions
+      summary: 'List promotions'
+      description: 'Every promotion, running or not. Admin and manager only.'
+      operationId: 53a8d85344345c3dcfedc6c9bfba002a
+      parameters:
+        -
+          name: running
+          in: query
+          description: 'true returns only promotions live right now, false only those that are not'
+          schema:
+            type: boolean
+      responses:
+        200:
+          description: 'List of promotions'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Promotion'
+        403:
+          description: 'Not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+    post:
+      tags:
+        - Promotions
+      summary: 'Create a promotion'
+      operationId: 20aa1325b713a61ef1c259350bd6b460
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionInput'
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promotion'
+        403:
+          description: 'Not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        422:
+          description: 'Validation failed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+      security:
+        -
+          bearerAuth: []
+  /promotions/active:
+    get:
+      tags:
+        - Promotions
+      summary: 'Currently running automatic promotions'
+      description: 'Public. Only promotions that apply without a code and are inside their date range - use it for banners and badges. Code-based promotions are never listed here, otherwise the codes would be public.'
+      operationId: dd16398f54e34a74ccd4ad8979eb4384
+      responses:
+        200:
+          description: 'Running automatic promotions'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Promotion'
+  /promotions/validate:
+    post:
+      tags:
+        - Promotions
+      summary: 'Check a discount code'
+      description: 'Public. Send a code the customer typed; returns the promotion and what it covers, or 404 when the code is unknown, disabled, or outside its date range.'
+      operationId: 2734734f7e9c0549ca29abae2e7bacc3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+                  example: EID2026
+              type: object
+      responses:
+        200:
+          description: 'The code is valid'
+          content:
+            application/json:
+              schema:
+                properties:
+                  promotion:
+                    $ref: '#/components/schemas/Promotion'
+                  products:
+                    description: 'Products the code covers. null means the whole store.'
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                    nullable: true
+                type: object
+        404:
+          description: 'Unknown, disabled, or expired code'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        422:
+          description: 'No code supplied'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+  '/promotions/{promotion}':
+    get:
+      tags:
+        - Promotions
+      summary: 'Promotion details'
+      operationId: f799e1b0e3b5d15071c6d0441278f90a
+      parameters:
+        -
+          name: promotion
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: 'Promotion data'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promotion'
+        404:
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+    put:
+      tags:
+        - Promotions
+      summary: 'Update a promotion'
+      operationId: 7b9715791e68eb610bda0baa3df5135f
+      parameters:
+        -
+          name: promotion
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionUpdateInput'
+      responses:
+        200:
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promotion'
+        422:
+          description: 'Validation failed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+      security:
+        -
+          bearerAuth: []
+    delete:
+      tags:
+        - Promotions
+      summary: 'Delete a promotion'
+      description: 'Admin only. Products keep their prices; only the promotion and its product/category links are removed.'
+      operationId: 81c33f2efb5568b7d3bd903404abfd67
+      parameters:
+        -
+          name: promotion
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        403:
+          description: 'Not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        -
+          bearerAuth: []
+  '/promotions/{promotion}/toggle-active':
+    patch:
+      tags:
+        - Promotions
+      summary: 'Turn a promotion on or off'
+      description: 'Flips is_active without touching the dates - the quickest way to stop a live promotion.'
+      operationId: 0f3346d7ee4777a741498c7d1c76110d
+      parameters:
+        -
+          name: promotion
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promotion'
+      security:
+        -
+          bearerAuth: []
+  /settings:
+    get:
+      tags:
+        - Settings
+      summary: 'Store settings'
+      description: 'Public, like the product and category read endpoints. Returns one object holding the editable content of the site - brand, contact, social links and the home page hero.'
+      operationId: f18161660801b4d25b9e00214c615c64
+      responses:
+        200:
+          description: 'The current settings'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+    put:
+      tags:
+        - Settings
+      summary: 'Update store settings'
+      description: "Admin only. The update is partial: send only the sections and fields\nthat change and everything else keeps its stored value. Sending an\nexplicit null clears a field.\n\nTo upload the hero video or poster, send multipart/form-data with\nhome_hero[video] and/or home_hero[poster]. The files go to Cloudinary\nand the resulting full URLs are stored in video_url and poster_url.\nBrowsers cannot send multipart with PUT, so use POST with a\n_method=PUT field for that case."
+      operationId: 2a40ad7809bde40ded5483f7dbaf004b
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettingsInput'
+      responses:
+        200:
+          description: 'The updated settings'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        401:
+          description: 'Not authenticated'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        403:
+          description: 'Not an admin'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        422:
+          description: 'Validation failed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+      security:
+        -
+          bearerAuth: []
+  /v1/health:
+    get:
+      tags:
+        - Health
+      summary: 'Health check'
+      description: 'For the monitoring dashboard, polled every minute. No auth, no rate limit, Cache-Control: no-store. Returns 503 when the database or cache is down. Disk usage is reported as numbers and never changes the status code.'
+      operationId: a700a7969392502e779af9a4128fff23
+      responses:
+        200:
+          description: 'The app can serve requests'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        503:
+          description: 'The database or cache is down (status: fail)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+components:
+  schemas:
+    User:
+      type: object
+      allOf:
+        -
+          $ref: '#/components/schemas/PaginationMeta'
+        -
+          properties:
+            id:
+              type: integer
+              example: 1
+            clerk_id:
+              type: string
+              example: user_2abc123
+            name:
+              type: string
+              example: 'John Doe'
+            email:
+              type: string
+              format: email
+            role:
+              type: string
+              enum:
+                - admin
+                - manager
+                - customer
+          type: object
+    HealthResponse:
+      type: object
+      allOf:
+        -
+          $ref: '#/components/schemas/PaginationMeta'
+        -
+          properties:
+            status:
+              description: "للداشبورد تبع المراقبة، كل دقيقة: قاعدة البيانات والكاش شغّالين، ومعهم\nاستهلاك القرص. لكل خدمة بس ok أو fail، والسبب بينكتب باللوغ.\n\nما في فحص queue: التطبيق ما بيبعت ولا job، فما في worker ينفحص."
+              type: string
+              example: ok
+              enum:
+                - ok
+                - fail
+            checks:
+              properties:
+                database:
+                  type: string
+                  example: ok
+                  enum:
+                    - ok
+                    - fail
+                cache:
+                  type: string
+                  example: ok
+                  enum:
+                    - ok
+                    - fail
+                disk:
+                  description: 'Numbers only; never affects status. Left out when the disk cannot be read.'
+                  properties:
+                    used_percent:
+                      type: number
+                      format: float
+                      example: 72.4
+                    free_gb:
+                      description: GiB
+                      type: number
+                      format: float
+                      example: 27.6
+                    total_gb:
+                      description: GiB
+                      type: number
+                      format: float
+                      example: 100
+                  type: object
+              type: object
+          type: object
+    ErrorResponse:
+      properties:
+        message:
+          type: string
+          example: 'The requested resource was not found.'
+      type: object
+    ValidationErrorResponse:
+      properties:
+        message:
+          type: string
+          example: 'The name field is required.'
+        errors:
+          type: object
+          example:
+            name:
+              - 'The name field is required.'
+      type: object
+    MessageResponse:
+      properties:
+        message:
+          type: string
+          example: 'Item deleted successfully.'
+      type: object
+    PaginationLinks:
+      properties:
+        first:
+          type: string
+          format: uri
+          nullable: true
+        last:
+          type: string
+          format: uri
+          nullable: true
+        prev:
+          type: string
+          format: uri
+          nullable: true
+        next:
+          type: string
+          format: uri
+          nullable: true
+      type: object
+    PaginationMeta:
+      properties:
+        current_page:
+          type: integer
+          example: 1
+        from:
+          type: integer
+          example: 1
+          nullable: true
+        last_page:
+          type: integer
+          example: 3
+        per_page:
+          type: integer
+          example: 15
+        to:
+          type: integer
+          example: 15
+          nullable: true
+        total:
+          type: integer
+          example: 42
+      type: object
+    CategoryInput:
+      required:
+        - name_ar
+        - name_en
+        - slug
+      properties:
+        name_ar:
+          type: string
+          example: خواتم
+          maxLength: 255
+        name_en:
+          type: string
+          example: Rings
+          maxLength: 255
+        slug:
+          type: string
+          example: rings
+          maxLength: 255
+        image:
+          type: string
+          format: binary
+          nullable: true
+        is_active:
+          type: boolean
+          example: true
+          nullable: true
+      type: object
+    ProductInput:
+      required:
+        - category_id
+        - slug
+        - name_ar
+        - name_en
+        - price
+      properties:
+        category_id:
+          type: integer
+          example: 1
+        slug:
+          type: string
+          example: gold-ring-21k
+          maxLength: 255
+        name_ar:
+          type: string
+          example: 'خاتم ذهب عيار 21'
+          maxLength: 255
+        name_en:
+          type: string
+          example: '21K Gold Ring'
+          maxLength: 255
+        description_ar:
+          type: string
+          nullable: true
+        description_en:
+          type: string
+          nullable: true
+        gold_weight:
+          type: number
+          format: float
+          example: 5.5
+          nullable: true
+          minimum: 0
+        karat:
+          type: string
+          nullable: true
+          enum:
+            - '18'
+            - '21'
+            - '22'
+            - '24'
+        gemstone_type:
+          type: string
+          nullable: true
+          maxLength: 255
+        gemstone_carat:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+        price:
+          type: number
+          format: float
+          example: 500.75
+          minimum: 0
+        has_discount:
+          description: 'Switch the manual discount on. discount_value becomes required.'
+          type: boolean
+          example: false
+          nullable: true
+        discount_value:
+          description: 'Discount percentage, 0.01 to 100'
+          type: number
+          format: float
+          example: 20
+          nullable: true
+          maximum: 100
+          minimum: 0.01
+        stock:
+          type: integer
+          example: 10
+          nullable: true
+          minimum: 0
+        is_active:
+          type: boolean
+          example: true
+          nullable: true
+        images:
+          description: 'Up to 4MB per image'
+          type: array
+          items:
+            type: string
+            format: binary
+      type: object
+    PromotionInput:
+      required:
+        - name_ar
+        - name_en
+        - type
+        - value
+        - scope
+      properties:
+        name_ar:
+          type: string
+          example: 'تخفيضات العيد'
+          maxLength: 255
+        name_en:
+          type: string
+          example: 'Eid Sale'
+          maxLength: 255
+        code:
+          description: 'Omit for a promotion that applies automatically. Stored and matched uppercase.'
+          type: string
+          example: EID2026
+          nullable: true
+          maxLength: 50
+        type:
+          type: string
+          example: percentage
+          enum:
+            - percentage
+            - fixed
+        value:
+          description: 'Capped at 100 when type is percentage'
+          type: number
+          format: float
+          example: 20
+        scope:
+          type: string
+          example: categories
+          enum:
+            - all
+            - products
+            - categories
+        product_ids:
+          description: 'Required when scope is "products"'
+          type: array
+          items:
+            type: integer
+        category_ids:
+          description: 'Required when scope is "categories"'
+          type: array
+          items:
+            type: integer
+        starts_at:
+          description: 'Omit to start immediately'
+          type: string
+          format: date-time
+          nullable: true
+        ends_at:
+          description: 'Omit for no expiry'
+          type: string
+          format: date-time
+          nullable: true
+        is_active:
+          type: boolean
+          example: true
+          nullable: true
+      type: object
+    CategoryUpdateInput:
+      properties:
+        name_ar:
+          type: string
+          maxLength: 255
+        name_en:
+          type: string
+          maxLength: 255
+        slug:
+          type: string
+          maxLength: 255
+        image:
+          type: string
+          format: binary
+          nullable: true
+        is_active:
+          type: boolean
+          nullable: true
+      type: object
+    ProductUpdateInput:
+      properties:
+        category_id:
+          type: integer
+          example: 1
+        slug:
+          type: string
+          maxLength: 255
+        name_ar:
+          type: string
+          maxLength: 255
+        name_en:
+          type: string
+          maxLength: 255
+        description_ar:
+          type: string
+          nullable: true
+        description_en:
+          type: string
+          nullable: true
+        gold_weight:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+        karat:
+          type: string
+          nullable: true
+          enum:
+            - '18'
+            - '21'
+            - '22'
+            - '24'
+        gemstone_type:
+          type: string
+          nullable: true
+          maxLength: 255
+        gemstone_carat:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+        price:
+          type: number
+          format: float
+          minimum: 0
+        has_discount:
+          description: 'Switch the manual discount on or off. Turning it on needs discount_value, unless the product already has one stored.'
+          type: boolean
+          nullable: true
+        discount_value:
+          description: 'Discount percentage, 0.01 to 100'
+          type: number
+          format: float
+          example: 20
+          nullable: true
+          maximum: 100
+          minimum: 0.01
+        stock:
+          type: integer
+          nullable: true
+          minimum: 0
+        images:
+          description: 'Additional images added to the product (up to 4MB per image)'
+          type: array
+          items:
+            type: string
+            format: binary
+      type: object
+    PromotionUpdateInput:
+      description: 'Every field is optional - send only what changes.'
+      properties:
+        name_ar:
+          type: string
+          maxLength: 255
+        name_en:
+          type: string
+          maxLength: 255
+        code:
+          description: 'Send null to turn a coded promotion into an automatic one'
+          type: string
+          nullable: true
+          maxLength: 50
+        type:
+          type: string
+          enum:
+            - percentage
+            - fixed
+        value:
+          type: number
+          format: float
+        scope:
+          type: string
+          enum:
+            - all
+            - products
+            - categories
+        product_ids:
+          description: 'Replaces the current selection entirely'
+          type: array
+          items:
+            type: integer
+        category_ids:
+          description: 'Replaces the current selection entirely'
+          type: array
+          items:
+            type: integer
+        starts_at:
+          type: string
+          format: date-time
+          nullable: true
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+        is_active:
+          type: boolean
+          nullable: true
+      type: object
+    SettingsInput:
+      description: 'Partial update - send only the sections and fields that change; anything omitted keeps its stored value. Sending an explicit null clears a field.'
+      properties:
+        brand:
+          properties:
+            site_url:
+              type: string
+              format: uri
+              example: 'https://durjewels.com'
+              nullable: true
+            whatsapp_number:
+              description: 'Digits only - no plus sign, no spaces. Required whenever the brand section is sent.'
+              type: string
+              example: '963999000000'
+          type: object
+        contact:
+          properties:
+            phone:
+              description: 'Display text, formatted for humans'
+              type: string
+              example: '+963 999 000 000'
+              nullable: true
+            phone_href:
+              description: 'Goes straight into href - kept separate because the display format is not a valid tel: value'
+              type: string
+              example: 'tel:+963999000000'
+              nullable: true
+            email:
+              type: string
+              format: email
+              nullable: true
+            address_ar:
+              type: string
+              example: 'دمشق، سوريا'
+              nullable: true
+            address_en:
+              type: string
+              example: 'Damascus, Syria'
+              nullable: true
+          type: object
+        social:
+          description: 'No WhatsApp field here on purpose - that link is built from brand.whatsapp_number.'
+          properties:
+            instagram_url:
+              type: string
+              format: uri
+              nullable: true
+            facebook_url:
+              type: string
+              format: uri
+              nullable: true
+            tiktok_url:
+              type: string
+              format: uri
+              example: 'https://tiktok.com/@dur.jewelry'
+              nullable: true
+            snapchat_url:
+              type: string
+              format: uri
+              example: 'https://snapchat.com/add/dur.jewelry'
+              nullable: true
+          type: object
+        home_hero:
+          properties:
+            video_url:
+              description: 'Set it directly, or upload a file as home_hero[video] instead'
+              type: string
+              format: uri
+              nullable: true
+            poster_url:
+              description: 'Set it directly, or upload a file as home_hero[poster] instead'
+              type: string
+              format: uri
+              nullable: true
+            video:
+              description: 'Video file to upload; the resulting Cloudinary URL is stored in video_url'
+              type: string
+              format: binary
+            poster:
+              description: 'Image file to upload; the resulting Cloudinary URL is stored in poster_url'
+              type: string
+              format: binary
+            title_line1_ar:
+              type: string
+              nullable: true
+            title_line1_en:
+              type: string
+              nullable: true
+            title_line2_ar:
+              type: string
+              nullable: true
+            title_line2_en:
+              type: string
+              nullable: true
+            description_ar:
+              type: string
+              nullable: true
+            description_en:
+              type: string
+              nullable: true
+            primary_button_label_ar:
+              type: string
+              nullable: true
+            primary_button_label_en:
+              type: string
+              nullable: true
+            primary_button_url:
+              description: 'A relative path or a full URL - not validated as a URL'
+              type: string
+              example: /products
+              nullable: true
+            secondary_button_label_ar:
+              type: string
+              nullable: true
+            secondary_button_label_en:
+              type: string
+              nullable: true
+            secondary_button_url:
+              type: string
+              example: '/#about'
+              nullable: true
+          type: object
+      type: object
+    Category:
+      properties:
+        id:
+          type: integer
+          example: 1
+        image:
+          type: string
+          format: uri
+          example: 'https://res.cloudinary.com/demo/image/upload/v1/categories/abc123.jpg'
+          nullable: true
+        name_ar:
+          type: string
+          example: خواتم
+        name_en:
+          type: string
+          example: Rings
+        slug:
+          type: string
+          example: rings
+        is_active:
+          type: boolean
+          example: true
+        products_count:
+          description: 'Only present in specific places such as /dashboard/stats'
+          type: integer
+          example: 12
+          nullable: true
+      type: object
+    ProductImage:
+      properties:
+        id:
+          type: integer
+          example: 1
+        path:
+          type: string
+          format: uri
+          example: 'https://res.cloudinary.com/demo/image/upload/v1/products/abc123.jpg'
+        sort_order:
+          type: integer
+          example: 0
+        is_primary:
+          type: boolean
+          example: true
+      type: object
+    Product:
+      properties:
+        id:
+          type: integer
+          example: 1
+        slug:
+          type: string
+          example: gold-ring-21k
+        category_id:
+          type: integer
+          example: 1
+        category:
+          $ref: '#/components/schemas/Category'
+        name_ar:
+          type: string
+          example: 'خاتم ذهب عيار 21'
+        name_en:
+          type: string
+          example: '21K Gold Ring'
+        description_ar:
+          type: string
+          example: 'خاتم ذهب مرصّع بالألماس'
+          nullable: true
+        description_en:
+          type: string
+          example: 'A diamond-studded gold ring'
+          nullable: true
+        gold_weight:
+          type: number
+          format: float
+          example: 5.5
+          nullable: true
+        karat:
+          type: string
+          example: '21'
+          nullable: true
+          enum:
+            - '18'
+            - '21'
+            - '22'
+            - '24'
+        gemstone_type:
+          type: string
+          example: ألماس
+          nullable: true
+        gemstone_carat:
+          type: number
+          format: float
+          example: 0.5
+          nullable: true
+        price:
+          description: 'The original price, never discounted'
+          type: number
+          format: float
+          example: 500.75
+        final_price:
+          description: 'Price after the best running automatic promotion. Equals price when nothing applies - always safe to display.'
+          type: number
+          format: float
+          example: 400.6
+        has_discount:
+          description: 'Whether a manual per-product discount is switched on'
+          type: boolean
+          example: true
+        discount_value:
+          description: 'The manual discount percentage. Set but ignored while has_discount is false.'
+          type: number
+          format: float
+          example: 20
+          nullable: true
+        discount:
+          description: 'The discount actually applied to final_price, or null when there is none. Comes from the manual per-product discount or from a running automatic promotion - whichever is larger. Code-based promotions never appear here.'
+          properties:
+            source:
+              description: '"product" is the manual discount, "promotion" is a campaign'
+              type: string
+              example: product
+              enum:
+                - product
+                - promotion
+            type:
+              type: string
+              example: percentage
+              enum:
+                - percentage
+                - fixed
+            value:
+              type: number
+              format: float
+              example: 20
+            amount:
+              description: 'Currency amount taken off this product'
+              type: number
+              format: float
+              example: 100.15
+            promotion_id:
+              description: 'null when source is "product"'
+              type: integer
+              nullable: true
+            name_ar:
+              type: string
+              example: 'تخفيضات العيد'
+              nullable: true
+            name_en:
+              type: string
+              example: 'Eid Sale'
+              nullable: true
+            ends_at:
+              type: string
+              format: date-time
+              nullable: true
+          type: object
+          nullable: true
+        stock:
+          type: integer
+          example: 10
+        is_active:
+          type: boolean
+          example: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      type: object
+    Promotion:
+      properties:
+        id:
+          type: integer
+          example: 1
+        name_ar:
+          type: string
+          example: 'تخفيضات العيد'
+        name_en:
+          type: string
+          example: 'Eid Sale'
+        code:
+          description: 'null means the promotion applies automatically; otherwise the customer must enter this code'
+          type: string
+          example: EID2026
+          nullable: true
+        type:
+          type: string
+          example: percentage
+          enum:
+            - percentage
+            - fixed
+        value:
+          description: 'Percent when type is percentage, currency amount when fixed'
+          type: number
+          format: float
+          example: 20
+        scope:
+          type: string
+          example: categories
+          enum:
+            - all
+            - products
+            - categories
+        starts_at:
+          description: 'null means it has no start limit'
+          type: string
+          format: date-time
+          nullable: true
+        ends_at:
+          description: 'null means it never expires'
+          type: string
+          format: date-time
+          nullable: true
+        is_active:
+          type: boolean
+          example: true
+        is_running:
+          description: 'Active AND within its date range right now'
+          type: boolean
+          example: true
+        products:
+          description: 'Only when scope is "products"'
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        categories:
+          description: 'Only when scope is "categories"'
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      type: object
+    Settings:
+      description: 'A single object, never an array. Every key is always present, so the frontend can read them without existence checks.'
+      properties:
+        brand:
+          properties:
+            site_url:
+              type: string
+              format: uri
+              example: 'https://durjewels.com'
+              nullable: true
+            whatsapp_number:
+              description: 'Digits only - build the link as wa.me/{whatsapp_number}'
+              type: string
+              example: '963999000000'
+          type: object
+        contact:
+          properties:
+            phone:
+              description: 'Display text'
+              type: string
+              example: '+963 999 000 000'
+              nullable: true
+            phone_href:
+              description: 'Put straight into href'
+              type: string
+              example: 'tel:+963999000000'
+              nullable: true
+            email:
+              type: string
+              format: email
+              nullable: true
+            address_ar:
+              type: string
+              nullable: true
+            address_en:
+              type: string
+              nullable: true
+          type: object
+        social:
+          description: 'Any link may be null - hide the icons whose value is null rather than linking them. WhatsApp is deliberately absent: build its link from brand.whatsapp_number.'
+          properties:
+            instagram_url:
+              type: string
+              format: uri
+              nullable: true
+            facebook_url:
+              type: string
+              format: uri
+              nullable: true
+            tiktok_url:
+              type: string
+              format: uri
+              example: 'https://tiktok.com/@dur.jewelry'
+              nullable: true
+            snapchat_url:
+              type: string
+              format: uri
+              example: 'https://snapchat.com/add/dur.jewelry'
+              nullable: true
+          type: object
+        home_hero:
+          properties:
+            video_url:
+              description: 'Full Cloudinary URL, ready to use as a src'
+              type: string
+              format: uri
+              nullable: true
+            poster_url:
+              type: string
+              format: uri
+              nullable: true
+            title_line1_ar:
+              type: string
+              nullable: true
+            title_line1_en:
+              type: string
+              nullable: true
+            title_line2_ar:
+              type: string
+              nullable: true
+            title_line2_en:
+              type: string
+              nullable: true
+            description_ar:
+              type: string
+              nullable: true
+            description_en:
+              type: string
+              nullable: true
+            primary_button_label_ar:
+              type: string
+              nullable: true
+            primary_button_label_en:
+              type: string
+              nullable: true
+            primary_button_url:
+              type: string
+              example: /products
+              nullable: true
+            secondary_button_label_ar:
+              type: string
+              nullable: true
+            secondary_button_label_en:
+              type: string
+              nullable: true
+            secondary_button_url:
+              type: string
+              example: '/#about'
+              nullable: true
+          type: object
+      type: object
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: 'Clerk session token, sent as: Authorization: Bearer <token>'
+      bearerFormat: JWT
+      scheme: bearer
+tags:
+  -
+    name: Auth
+    description: Auth
+  -
+    name: Categories
+    description: Categories
+  -
+    name: Webhooks
+    description: Webhooks
+  -
+    name: Dashboard
+    description: Dashboard
+  -
+    name: Products
+    description: Products
+  -
+    name: Promotions
+    description: Promotions
+  -
+    name: Settings
+    description: Settings
+  -
+    name: Health
+    description: Health
