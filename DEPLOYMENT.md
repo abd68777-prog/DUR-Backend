@@ -59,6 +59,7 @@ php artisan l5-swagger:generate
 | `CLOUDINARY_URL` | من لوحة Cloudinary |
 | `SENTRY_LARAVEL_DSN` | من sentry.io (القسم 9). فاضي = مطفي |
 | `SENTRY_TRACES_SAMPLE_RATE` | `0.25` |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | تنبيهات الأخطاء (القسم 10). فاضي = مطفي |
 
 `clerk.pem` (ملف JWT public key) لازم يترفع يدوياً لمجلد المشروع بالسيرفر — مش موجود بالـ git (متجاهل عن قصد لأنه حساس).
 
@@ -273,3 +274,24 @@ php artisan config:cache
 | فشل رفع أو حذف على Cloudinary | سقوط MySQL (خطأ 2002) - التنبيه من `/api/v1/health`، والتفاصيل بـ `laravel.log` |
 | `ClerkOriginRejected`: دومين ناقص بـ `CLERK_ALLOWED_ORIGINS` (مرة بالساعة لكل دومين) | محتوى الطلبات، وقيم الـ SQL، وباراميترات الدوال |
 | `ClerkWebhookRejected`: سرّ الـ webhook غلط (مرة بالساعة) | |
+
+## 10. تنبيهات الأخطاء على تلغرام
+
+نفس الأخطاء يلي بتوصل لـ Sentry بتنبعت كمان على تلغرام. حط بـ `.env` على السيرفر:
+
+```bash
+TELEGRAM_BOT_TOKEN=123456:ABC...
+TELEGRAM_CHAT_ID=-100...
+```
+
+بعدها:
+
+```bash
+SENTRY_RELEASE=$(git rev-parse HEAD) php artisan config:cache
+php artisan queue:restart
+php artisan telegram:test
+```
+
+- نفس الخطأ بينبعت مرة كل 10 دقايق، والكل سوا 10 رسائل بالدقيقة كحد أقصى.
+- سقوط MySQL ما بينبعت من هون، لأن الداشبورد بينبّه عليه.
+- إذا التنبيه نفسه فشل، السبب بينكتب بـ `laravel.log`: `Telegram alert not sent`.

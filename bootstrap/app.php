@@ -2,6 +2,7 @@
 
 use App\Exceptions\ClerkOriginRejected;
 use App\Exceptions\ClerkWebhookRejected;
+use App\Services\TelegramErrorNotifier;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
@@ -34,6 +35,9 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         Integration::handles($exceptions);
+        $exceptions->reportable(function (Throwable $e): void {
+            app(TelegramErrorNotifier::class)->notify($e);
+        });
 
         // إعداد Clerk غلط بيتكرر مع كل طلب - تنبيه واحد بالساعة بيكفي.
         $exceptions->throttle(fn (Throwable $e) => match (true) {

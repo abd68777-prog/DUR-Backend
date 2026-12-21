@@ -8,7 +8,8 @@ use Sentry\EventHint;
 use Throwable;
 
 /**
- * آخر محطة قبل ما ينبعت أي خطأ لـ Sentry.
+ * آخر محطة قبل ما ينبعت أي خطأ لـ Sentry. نفس القواعد بيستعملها
+ * TelegramErrorNotifier.
  *
  * static method مش closure: config/sentry.php لازم يضل قابل للـ config:cache.
  */
@@ -35,7 +36,7 @@ class SentryFilter
         return $event;
     }
 
-    private static function isDatabaseUnreachable(?Throwable $e): bool
+    public static function isDatabaseUnreachable(?Throwable $e): bool
     {
         for (; $e !== null; $e = $e->getPrevious()) {
             if ($e instanceof PDOException && str_contains($e->getMessage(), '[2002]')) {
@@ -50,7 +51,7 @@ class SentryFilter
      * رسالة QueryException فيها الـ SQL مع قيمه، ورسالة MySQL نفسها ممكن تحوي
      * القيمة المكررة - والاتنين ممكن يكونوا إيميل مستخدم.
      */
-    private static function withoutQueryValues(string $message): string
+    public static function withoutQueryValues(string $message): string
     {
         if (! str_contains($message, 'SQLSTATE[')) {
             return $message;

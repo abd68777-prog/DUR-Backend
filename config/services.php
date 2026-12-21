@@ -35,6 +35,12 @@ return [
         ],
     ],
 
+    // تنبيهات الأخطاء (TelegramErrorNotifier). فاضي = مطفي.
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'chat_id' => env('TELEGRAM_CHAT_ID'),
+    ],
+
     'clerk' => [
         'webhook_secret' => env('CLERK_WEBHOOK_SECRET'),
 
