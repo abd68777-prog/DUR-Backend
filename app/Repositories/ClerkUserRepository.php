@@ -55,9 +55,10 @@ class ClerkUserRepository implements UserRepositoryContract
                 'email' => $email,
                 'role' => 'customer',
             ]);
-        } catch (QueryException) {
+        } catch (QueryException $e) {
             // طلبين متزامنين وصلوا لهون سوا - التاني بيلاقي صف الأول.
-            return User::where('clerk_id', $clerkId)->orWhere('email', $email)->firstOrFail();
+            // إذا ما في صف، فالإدخال فشل لسبب تاني ولازم يبيّن، مش يصير 404.
+            return User::where('clerk_id', $clerkId)->orWhere('email', $email)->first() ?? throw $e;
         }
     }
 }

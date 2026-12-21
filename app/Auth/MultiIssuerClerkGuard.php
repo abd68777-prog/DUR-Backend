@@ -2,6 +2,7 @@
 
 namespace App\Auth;
 
+use App\Exceptions\ClerkOriginRejected;
 use Illuminate\Support\Carbon;
 use Lcobucci\JWT\Signer\Key;
 use Lcobucci\JWT\Signer\Key\InMemory;
@@ -31,14 +32,26 @@ class MultiIssuerClerkGuard extends ClerkGuard
 
         $origin = $decoded->claims()->get('azp');
 
-        // نفس فحوصات الأب حرفياً، بس hasBeenIssuedBy بتاخد القائمة كاملة
+        // نفس فحوصات الأب، بس الـ azp آخر شي، وhasBeenIssuedBy بتاخد القائمة كاملة
         // (variadic أصلاً بالمكتبة). فحص الـ azp مقابل allowed_origins بيضل
         // متل ما هو - هو يلي بيمنع دومين غريب يستخدم توكن صالح.
-        return ! $decoded->isExpired($now)
+        $isGenuine = ! $decoded->isExpired($now)
             && $decoded->hasBeenIssuedBefore($now)
             && $decoded->hasBeenIssuedBy(...$this->allowedIssuers())
-            && (empty($origin) || in_array($origin, config('clerk.allowed_origins')))
             && $this->hasValidSignature($decoded);
+
+        if (! $isGenuine) {
+            return false;
+        }
+
+        if (empty($origin) || in_array($origin, config('clerk.allowed_origins'))) {
+            return true;
+        }
+
+        // بعد التوقيع عن قصد: توكن مزوّر ما لازم يقدر يبعتلنا تنبيهات.
+        report(new ClerkOriginRejected((string) $origin));
+
+        return false;
     }
 
     protected function hasValidSignature(Token $decoded): bool

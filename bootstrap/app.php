@@ -1,11 +1,15 @@
 <?php
 
+use App\Exceptions\ClerkOriginRejected;
+use App\Exceptions\ClerkWebhookRejected;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Sentry\Laravel\Integration;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -29,6 +33,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        Integration::handles($exceptions);
+
+        // إعداد Clerk غلط بيتكرر مع كل طلب - تنبيه واحد بالساعة بيكفي.
+        $exceptions->throttle(fn (Throwable $e) => match (true) {
+            $e instanceof ClerkOriginRejected => Limit::perHour(1)->by('clerk-origin:'.$e->origin),
+            $e instanceof ClerkWebhookRejected => Limit::perHour(1)->by('clerk-webhook'),
+            default => null,
+        });
+
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*'));
 
         // بدون شرط api/* عن قصد: ما في تسجيل دخول ويب بهالمشروع (Clerk بيتولى

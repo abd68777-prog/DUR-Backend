@@ -14,6 +14,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
         "ronasit/laravel-clerk": "^1.1",
+        "sentry/sentry-laravel": "^4.32",
         "svix/svix": "^1.99"
     },
     "require-dev": {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\ClerkWebhookRejected;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Repositories\ClerkUserRepository;
@@ -86,10 +87,11 @@ class ClerkWebhookController extends Controller
             }
         }
 
-        Log::warning('Clerk webhook verification failed', [
-            'error' => $lastError,
-            'secrets_tried' => count($secrets),
-        ]);
+        // Clerk دايماً بيبعت الهيدرات التلاتة. طلب بدونها هو bot عشوائي، مش
+        // إعداد غلط عنا، فما بيستاهل تنبيه.
+        if (count(array_filter($headers)) === count($headers)) {
+            report(new ClerkWebhookRejected($lastError, count($secrets)));
+        }
 
         return null;
     }

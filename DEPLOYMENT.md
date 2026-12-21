@@ -57,6 +57,8 @@ php artisan l5-swagger:generate
 | `CLERK_ALLOWED_ORIGINS` | دومين الفرونت-إند الحقيقي |
 | `CORS_ALLOWED_ORIGINS` | نفس دومين الفرونت-إند (لازم يطابق `CLERK_ALLOWED_ORIGINS`) |
 | `CLOUDINARY_URL` | من لوحة Cloudinary |
+| `SENTRY_LARAVEL_DSN` | من sentry.io (القسم 9). فاضي = مطفي |
+| `SENTRY_TRACES_SAMPLE_RATE` | `0.25` |
 
 `clerk.pem` (ملف JWT public key) لازم يترفع يدوياً لمجلد المشروع بالسيرفر — مش موجود بالـ git (متجاهل عن قصد لأنه حساس).
 
@@ -249,3 +251,25 @@ php artisan clerk:doctor --log
 ```bash
 php artisan config:cache
 ```
+
+## 9. مراقبة الأخطاء (Sentry)
+
+1. على sentry.io اعمل مشروع نوعه **Laravel** وخد الـ DSN.
+2. حطه بـ `.env` على السيرفر:
+   ```bash
+   SENTRY_LARAVEL_DSN=https://...
+   SENTRY_TRACES_SAMPLE_RATE=0.25
+   ```
+3. طبّق الإعدادات وجرّب:
+   ```bash
+   SENTRY_RELEASE=$(git rev-parse HEAD) php artisan config:cache
+   php artisan queue:restart
+   php artisan sentry:test
+   ```
+
+| بيوصل لـ Sentry | ما بيوصل |
+|---|---|
+| أي خطأ 500 | 401 / 403 / 404 / 422 |
+| فشل رفع أو حذف على Cloudinary | سقوط MySQL (خطأ 2002) - التنبيه من `/api/v1/health`، والتفاصيل بـ `laravel.log` |
+| `ClerkOriginRejected`: دومين ناقص بـ `CLERK_ALLOWED_ORIGINS` (مرة بالساعة لكل دومين) | محتوى الطلبات، وقيم الـ SQL، وباراميترات الدوال |
+| `ClerkWebhookRejected`: سرّ الـ webhook غلط (مرة بالساعة) | |

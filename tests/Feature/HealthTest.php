@@ -49,7 +49,7 @@ class HealthTest extends TestCase
         $this->assertStringNotContainsString('secret', $response->getContent());
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
 
-        Log::shouldHaveReceived('warning')
+        Log::shouldHaveReceived('error')
             ->withArgs(fn ($message, $context) => str_contains($message, 'cache') && str_contains($context['message'], '10.0.0.5'))
             ->once();
     }

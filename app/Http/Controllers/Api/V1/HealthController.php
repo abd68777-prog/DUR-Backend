@@ -82,7 +82,8 @@ class HealthController extends Controller
 
             return 'ok';
         } catch (Throwable $e) {
-            Log::warning("Health check: the {$part} is down.", ['exception' => $e::class, 'message' => $e->getMessage()]);
+            // error مش warning: LOG_LEVEL بالإنتاج هو error.
+            Log::error("Health check: the {$part} is down.", ['exception' => $e::class, 'message' => $e->getMessage()]);
 
             return 'fail';
         }

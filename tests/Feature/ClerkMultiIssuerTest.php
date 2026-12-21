@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Exceptions\ClerkOriginRejected;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Exceptions;
 use Lcobucci\JWT\Configuration;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
@@ -112,6 +114,35 @@ class ClerkMultiIssuerTest extends TestCase
         ]);
 
         $this->withToken($token)->getJson('/api/user')->assertUnauthorized();
+    }
+
+    public function test_a_genuine_token_from_an_unlisted_origin_is_reported_once(): void
+    {
+        Exceptions::fake();
+
+        $token = $this->signToken('prod', self::PROD_ISSUER, 'user_x', claims: [
+            'azp' => 'https://new-frontend.example.com',
+        ]);
+
+        $this->withToken($token)->getJson('/api/user')->assertUnauthorized();
+        $this->withToken($token)->getJson('/api/user')->assertUnauthorized();
+
+        Exceptions::assertReportedCount(1);
+        Exceptions::assertReported(fn (ClerkOriginRejected $e) => $e->origin === 'https://new-frontend.example.com');
+    }
+
+    public function test_a_forged_token_from_an_unlisted_origin_is_not_reported(): void
+    {
+        // موقّع بمفتاح غلط - لو انعمل report، أي حدا بيقدر يغرقنا بتنبيهات.
+        Exceptions::fake();
+
+        $token = $this->signToken('dev', self::PROD_ISSUER, 'user_x', claims: [
+            'azp' => 'https://attacker.example.com',
+        ]);
+
+        $this->withToken($token)->getJson('/api/user')->assertUnauthorized();
+
+        Exceptions::assertNothingReported();
     }
 
     public function test_a_listed_origin_passes_the_azp_check(): void

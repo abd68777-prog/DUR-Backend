@@ -63,6 +63,9 @@ return [
         'cloudinary' => [
             'driver' => 'cloudinary',
             'url' => env('CLOUDINARY_URL'),
+            // فشل الحذف بيرجّع false بصمت والصورة بتضل عـ Cloudinary.
+            // هيك بينكتب باللوغ وبيوصل لـ Sentry، والطلب بيكمّل عادي.
+            'report' => true,
         ],
 
     ],
