@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use OpenApi\Attributes as OA;
 
 #[OA\Schema(
@@ -125,7 +126,7 @@ class UpdateSettingsRequest extends FormRequest
     /**
      * ملفات الوسائط المرفوعة، مفصولة عن حقول النص.
      *
-     * @return array<string, \Illuminate\Http\UploadedFile>
+     * @return array<string, UploadedFile>
      */
     public function heroMedia(): array
     {

@@ -9,6 +9,7 @@ use App\Models\ProductImage;
 use App\Models\User;
 use App\Repositories\ClerkUserRepository;
 use Illuminate\Database\QueryException;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Exceptions;
@@ -85,7 +86,7 @@ class ErrorReportingTest extends TestCase
         };
 
         // إعدادات الـ disk الحقيقية، حتى التست يوقع لو انشال 'report'.
-        Storage::set('cloudinary', new \Illuminate\Filesystem\FilesystemAdapter(
+        Storage::set('cloudinary', new FilesystemAdapter(
             new Filesystem($adapter), $adapter, config('filesystems.disks.cloudinary')
         ));
 

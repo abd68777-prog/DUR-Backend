@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Svix\Webhook;
 use Tests\TestCase;
 
@@ -349,7 +350,7 @@ class ClerkWebhookTest extends TestCase
         ]);
     }
 
-    private function postSigned(string $payload): \Illuminate\Testing\TestResponse
+    private function postSigned(string $payload): TestResponse
     {
         return $this->call(
             'POST',

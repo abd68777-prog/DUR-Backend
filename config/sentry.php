@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\SentryFilter;
+
 /**
  * Sentry Laravel SDK configuration file.
  *
@@ -60,7 +62,7 @@ return [
     'max_request_body_size' => 'none',
 
     // array مش closure، وإلا config:cache بيفشل وقت النشر.
-    'before_send' => [App\Support\SentryFilter::class, 'beforeSend'],
+    'before_send' => [SentryFilter::class, 'beforeSend'],
 
     // @see: https://docs.sentry.io/platforms/php/guides/laravel/configuration/options/#ignore_exceptions
     // 'ignore_exceptions' => [],

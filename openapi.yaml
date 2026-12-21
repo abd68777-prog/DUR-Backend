@@ -16,13 +16,13 @@ paths:
       description: 'Returns the currently authenticated user (resolved from the token).'
       operationId: 70b03e2a769112c3f7fec363191faeca
       responses:
-        200:
+        '200':
           description: 'User data'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-        401:
+        '401':
           description: 'Not authenticated'
           content:
             application/json:
@@ -39,7 +39,7 @@ paths:
       description: 'All categories (no pagination). Available to any authenticated user.'
       operationId: b1b247b2b491b0491c3c728dc33f23f0
       responses:
-        200:
+        '200':
           description: 'List of categories'
           content:
             application/json:
@@ -47,7 +47,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Category'
-        401:
+        '401':
           description: 'Not authenticated'
           content:
             application/json:
@@ -69,19 +69,19 @@ paths:
             schema:
               $ref: '#/components/schemas/CategoryInput'
       responses:
-        201:
+        '201':
           description: 'Category created'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Category'
-        403:
+        '403':
           description: 'Insufficient permissions'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        422:
+        '422':
           description: 'Invalid data (e.g. duplicate slug)'
           content:
             application/json:
@@ -106,13 +106,13 @@ paths:
             type: string
           example: rings
       responses:
-        200:
+        '200':
           description: 'Category data'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Category'
-        404:
+        '404':
           description: 'Category not found'
           content:
             application/json:
@@ -142,25 +142,25 @@ paths:
             schema:
               $ref: '#/components/schemas/CategoryUpdateInput'
       responses:
-        200:
+        '200':
           description: 'Category updated'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Category'
-        403:
+        '403':
           description: 'Insufficient permissions'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        404:
+        '404':
           description: 'Category not found'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        422:
+        '422':
           description: 'Invalid data'
           content:
             application/json:
@@ -185,19 +185,19 @@ paths:
             type: string
           example: rings
       responses:
-        200:
+        '200':
           description: Deleted
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
-        403:
+        '403':
           description: 'Insufficient permissions'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        404:
+        '404':
           description: 'Category not found'
           content:
             application/json:
@@ -214,13 +214,13 @@ paths:
       description: 'Internal endpoint called only by Clerk, protected by a Svix signature (svix-id/svix-timestamp/svix-signature headers). Handles user.created, user.updated and user.deleted to keep the local users table in sync with Clerk. All three events must be enabled in the Clerk Dashboard.'
       operationId: f60339f6fdd11e13cba2c05c7587cc18
       responses:
-        200:
+        '200':
           description: Processed
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
-        400:
+        '400':
           description: 'Invalid signature'
           content:
             application/json:
@@ -233,13 +233,13 @@ paths:
       summary: 'Dashboard welcome message'
       operationId: faae45987996934eda46ad27a6f61dea
       responses:
-        200:
+        '200':
           description: 'admin or manager only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
-        403:
+        '403':
           description: 'Insufficient permissions'
           content:
             application/json:
@@ -256,7 +256,7 @@ paths:
       description: 'admin only. Product counts, breakdown by category, low-stock products (below 5), and the latest 10 products.'
       operationId: 06b55ec316b401263ae54a499fc977ad
       responses:
-        200:
+        '200':
           description: Statistics
           content:
             application/json:
@@ -287,7 +287,7 @@ paths:
                     items:
                       $ref: '#/components/schemas/Product'
                 type: object
-        403:
+        '403':
           description: 'Insufficient permissions'
           content:
             application/json:
@@ -329,7 +329,7 @@ paths:
             type: integer
             default: 15
       responses:
-        200:
+        '200':
           description: 'Paginated list of products'
           content:
             application/json:
@@ -344,7 +344,7 @@ paths:
                   meta:
                     $ref: '#/components/schemas/PaginationMeta'
                 type: object
-        401:
+        '401':
           description: 'Not authenticated'
           content:
             application/json:
@@ -366,19 +366,19 @@ paths:
             schema:
               $ref: '#/components/schemas/ProductInput'
       responses:
-        201:
+        '201':
           description: 'Product created'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Product'
-        403:
+        '403':
           description: 'Insufficient permissions'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        422:
+        '422':
           description: 'Invalid data'
           content:
             application/json:
@@ -403,13 +403,13 @@ paths:
             type: string
           example: gold-ring-21k
       responses:
-        200:
+        '200':
           description: 'Product data'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Product'
-        404:
+        '404':
           description: 'Product not found'
           content:
             application/json:
@@ -439,25 +439,25 @@ paths:
             schema:
               $ref: '#/components/schemas/ProductUpdateInput'
       responses:
-        200:
+        '200':
           description: 'Product updated'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Product'
-        403:
+        '403':
           description: 'Insufficient permissions'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        404:
+        '404':
           description: 'Product not found'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        422:
+        '422':
           description: 'Invalid data'
           content:
             application/json:
@@ -482,19 +482,19 @@ paths:
             type: string
           example: gold-ring-21k
       responses:
-        200:
+        '200':
           description: Deleted
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
-        403:
+        '403':
           description: 'Insufficient permissions'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        404:
+        '404':
           description: 'Product not found'
           content:
             application/json:
@@ -520,19 +520,19 @@ paths:
             type: string
           example: gold-ring-21k
       responses:
-        200:
+        '200':
           description: "The product's new state"
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Product'
-        403:
+        '403':
           description: 'Insufficient permissions'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        404:
+        '404':
           description: 'Product not found'
           content:
             application/json:
@@ -564,19 +564,19 @@ paths:
           schema:
             type: integer
       responses:
-        200:
+        '200':
           description: 'Image deleted'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
-        403:
+        '403':
           description: 'Insufficient permissions'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        404:
+        '404':
           description: 'Image not found'
           content:
             application/json:
@@ -600,7 +600,7 @@ paths:
           schema:
             type: boolean
       responses:
-        200:
+        '200':
           description: 'List of promotions'
           content:
             application/json:
@@ -608,7 +608,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Promotion'
-        403:
+        '403':
           description: 'Not allowed'
           content:
             application/json:
@@ -629,19 +629,19 @@ paths:
             schema:
               $ref: '#/components/schemas/PromotionInput'
       responses:
-        201:
+        '201':
           description: Created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Promotion'
-        403:
+        '403':
           description: 'Not allowed'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        422:
+        '422':
           description: 'Validation failed'
           content:
             application/json:
@@ -658,7 +658,7 @@ paths:
       description: 'Public. Only promotions that apply without a code and are inside their date range - use it for banners and badges. Code-based promotions are never listed here, otherwise the codes would be public.'
       operationId: dd16398f54e34a74ccd4ad8979eb4384
       responses:
-        200:
+        '200':
           description: 'Running automatic promotions'
           content:
             application/json:
@@ -686,7 +686,7 @@ paths:
                   example: EID2026
               type: object
       responses:
-        200:
+        '200':
           description: 'The code is valid'
           content:
             application/json:
@@ -701,13 +701,13 @@ paths:
                       $ref: '#/components/schemas/Product'
                     nullable: true
                 type: object
-        404:
+        '404':
           description: 'Unknown, disabled, or expired code'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        422:
+        '422':
           description: 'No code supplied'
           content:
             application/json:
@@ -727,13 +727,13 @@ paths:
           schema:
             type: integer
       responses:
-        200:
+        '200':
           description: 'Promotion data'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Promotion'
-        404:
+        '404':
           description: 'Not found'
           content:
             application/json:
@@ -761,13 +761,13 @@ paths:
             schema:
               $ref: '#/components/schemas/PromotionUpdateInput'
       responses:
-        200:
+        '200':
           description: Updated
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Promotion'
-        422:
+        '422':
           description: 'Validation failed'
           content:
             application/json:
@@ -790,13 +790,13 @@ paths:
           schema:
             type: integer
       responses:
-        200:
+        '200':
           description: Deleted
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
-        403:
+        '403':
           description: 'Not allowed'
           content:
             application/json:
@@ -820,7 +820,7 @@ paths:
           schema:
             type: integer
       responses:
-        200:
+        '200':
           description: Updated
           content:
             application/json:
@@ -837,7 +837,7 @@ paths:
       description: 'Public, like the product and category read endpoints. Returns one object holding the editable content of the site - brand, contact, social links and the home page hero.'
       operationId: f18161660801b4d25b9e00214c615c64
       responses:
-        200:
+        '200':
           description: 'The current settings'
           content:
             application/json:
@@ -856,25 +856,25 @@ paths:
             schema:
               $ref: '#/components/schemas/SettingsInput'
       responses:
-        200:
+        '200':
           description: 'The updated settings'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Settings'
-        401:
+        '401':
           description: 'Not authenticated'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        403:
+        '403':
           description: 'Not an admin'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        422:
+        '422':
           description: 'Validation failed'
           content:
             application/json:
@@ -891,13 +891,13 @@ paths:
       description: 'For the monitoring dashboard, polled every minute. No auth, no rate limit, Cache-Control: no-store. Returns 503 when the database or cache is down. Disk usage is reported as numbers and never changes the status code.'
       operationId: a700a7969392502e779af9a4128fff23
       responses:
-        200:
+        '200':
           description: 'The app can serve requests'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
-        503:
+        '503':
           description: 'The database or cache is down (status: fail)'
           content:
             application/json:

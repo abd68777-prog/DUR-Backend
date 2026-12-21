@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\Promotion;
 use App\Models\User;
@@ -172,7 +173,7 @@ class ProductDiscountTest extends TestCase
     public function test_a_manager_can_create_a_product_with_a_discount(): void
     {
         $manager = User::factory()->manager()->create();
-        $category = \App\Models\Category::factory()->create();
+        $category = Category::factory()->create();
 
         $this->actingAs($manager, 'clerk')
             ->postJson('/api/products', [
@@ -192,7 +193,7 @@ class ProductDiscountTest extends TestCase
     public function test_switching_the_discount_on_requires_a_percentage(): void
     {
         $manager = User::factory()->manager()->create();
-        $category = \App\Models\Category::factory()->create();
+        $category = Category::factory()->create();
 
         $this->actingAs($manager, 'clerk')
             ->postJson('/api/products', [

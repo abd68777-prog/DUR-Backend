@@ -2,6 +2,7 @@
 
 use App\Exceptions\ClerkOriginRejected;
 use App\Exceptions\ClerkWebhookRejected;
+use App\Http\Middleware\EnsureUserHasRole;
 use App\Services\TelegramErrorNotifier;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -23,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'role' => \App\Http\Middleware\EnsureUserHasRole::class,
+            'role' => EnsureUserHasRole::class,
         ]);
 
         // Laravel بيحط افتراضياً `fn () => route('login')` هون، وبيستدعيها جوّا

@@ -5,12 +5,13 @@ namespace App\Services;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 class ProductService
 {
-    public function list(array $filters = []): \Illuminate\Contracts\Pagination\LengthAwarePaginator
+    public function list(array $filters = []): LengthAwarePaginator
     {
         $query = Product::query()->with(['images', 'category']);
 
